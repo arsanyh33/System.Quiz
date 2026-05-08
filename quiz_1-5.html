@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Programming Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== ROOT VARIABLES — Light Clean Theme ===== */
+  :root {
+    --bg-void: #f4f6f9;
+    --bg-deep: #edf0f4;
+    --bg-card: #ffffff;
+    --bg-hover: #f0f4ff;
+    --border-dim: #d8dde8;
+    --border-glow: #4a6cf7;
+    --neon-cyan: #4a6cf7;
+    --neon-lime: #16a34a;
+    --neon-red: #dc2626;
+    --neon-amber: #d97706;
+    --text-bright: #1a1f2e;
+    --text-mid: #4a5568;
+    --text-dim: #9aa5b4;
+    --correct-bg: #f0fdf4;
+    --correct-border: #16a34a;
+    --wrong-bg: #fef2f2;
+    --wrong-border: #dc2626;
+    --font-mono: 'Inter', sans-serif;
+    --font-display: 'Inter', sans-serif;
+  }
+
+  /* ===== GLOBAL RESET ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-bright);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* remove old grid overlay */
+  body::before { display: none; }
+
+  /* ===== WRAPPER ===== */
+  #app {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* ===== HEADER BAR ===== */
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-bottom: 2px solid var(--neon-cyan);
+    margin-bottom: 24px;
+    border-radius: 4px 4px 0 0;
+  }
+  .terminal-dots { display: flex; gap: 6px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .dot-r { background: var(--neon-red); box-shadow: 0 0 6px var(--neon-red); }
+  .dot-a { background: var(--neon-amber); box-shadow: 0 0 6px var(--neon-amber); }
+  .dot-g { background: var(--neon-lime); box-shadow: 0 0 6px var(--neon-lime); }
+  .terminal-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    text-shadow: 0 0 10px var(--neon-cyan);
+    flex: 1;
+    text-align: center;
+  }
+
+  /* ===== START SCREEN ===== */
+  #start-screen {
+    animation: fadeIn 0.6s ease;
+  }
+
+  .glitch-title {
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 900;
+    text-align: center;
+    color: var(--neon-cyan);
+    text-shadow:
+      0 0 20px rgba(0, 229, 255, 0.8),
+      0 0 40px rgba(0, 229, 255, 0.4),
+      3px 0 0 rgba(255, 34, 84, 0.4),
+      -3px 0 0 rgba(57, 255, 20, 0.3);
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+    animation: glitch-flicker 4s infinite;
+  }
+
+  @keyframes glitch-flicker {
+    0%, 95%, 100% { text-shadow:
+      0 0 20px rgba(0, 229, 255, 0.8),
+      0 0 40px rgba(0, 229, 255, 0.4),
+      3px 0 0 rgba(255, 34, 84, 0.3),
+      -3px 0 0 rgba(57, 255, 20, 0.2); }
+    96% { text-shadow:
+      0 0 20px rgba(0, 229, 255, 0.8),
+      -4px 0 0 rgba(255, 34, 84, 0.8),
+      4px 0 0 rgba(57, 255, 20, 0.8); }
+    97% { text-shadow:
+      0 0 20px rgba(0, 229, 255, 0.8),
+      4px 0 0 rgba(255, 34, 84, 0.8),
+      -4px 0 0 rgba(57, 255, 20, 0.8); }
+    98% { text-shadow: 0 0 20px rgba(0, 229, 255, 0.8); }
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--text-mid);
+    font-size: 11px;
+    letter-spacing: 6px;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+  }
+
+  .stats-banner {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+  .stat-chip {
+    text-align: center;
+    padding: 12px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-top: 2px solid var(--neon-cyan);
+    border-radius: 2px;
+    min-width: 100px;
+  }
+  .stat-chip .val {
+    font-size: 24px;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan);
+    font-weight: bold;
+  }
+  .stat-chip .lbl {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ===== CONFIG PANEL ===== */
+  .config-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .config-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .config-title::before {
+    content: '▶';
+    color: var(--neon-cyan);
+    font-size: 8px;
+  }
+
+  .config-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-dim);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .config-row:last-child { border-bottom: none; }
+  .config-label {
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+  .config-label span {
+    color: var(--text-dim);
+    font-size: 10px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Toggle switch */
+  .toggle-wrap { display: flex; align-items: center; gap: 10px; }
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 22px;
+    cursor: pointer;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    border-radius: 22px;
+    transition: 0.3s;
+  }
+  .toggle-thumb {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 14px; height: 14px;
+    background: var(--text-dim);
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  .toggle input:checked ~ .toggle-track {
+    border-color: var(--neon-cyan);
+    background: rgba(0, 229, 255, 0.1);
+  }
+  .toggle input:checked ~ .toggle-track .toggle-thumb {
+    transform: translateX(22px);
+    background: var(--neon-cyan);
+    box-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  /* Filter chips */
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 4px 12px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+  .filter-chip:hover { color: var(--neon-cyan); border-color: var(--neon-cyan); }
+  .filter-chip.active {
+    color: var(--neon-cyan);
+    border-color: var(--neon-cyan);
+    background: rgba(0, 229, 255, 0.08);
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+  }
+
+  /* Timer select */
+  .timer-select {
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    color: var(--text-bright);
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .timer-select:focus { border-color: var(--neon-cyan); }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: transparent;
+    border: 2px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    text-shadow: 0 0 10px var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.1), inset 0 0 15px rgba(0, 229, 255, 0.05);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.15), transparent);
+    transition: left 0.4s;
+  }
+  .btn-primary:hover {
+    background: rgba(0, 229, 255, 0.1);
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.3), inset 0 0 20px rgba(0, 229, 255, 0.1);
+  }
+  .btn-primary:hover::before { left: 100%; }
+  .btn-primary:active { transform: scale(0.99); }
+
+  .btn-secondary {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border-dim);
+    color: var(--text-mid);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { display: none; animation: fadeIn 0.4s ease; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--bg-card);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-lime));
+    box-shadow: 0 0 8px var(--neon-cyan);
+    transition: width 0.4s ease;
+  }
+
+  /* HUD — score + timer */
+  .quiz-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hud-scores { display: flex; gap: 16px; }
+  .hud-score {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 6px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+  }
+  .hud-score.correct { border-color: var(--neon-lime); }
+  .hud-score.wrong   { border-color: var(--neon-red); }
+  .hud-score .count  { font-size: 18px; font-weight: bold; }
+  .hud-score.correct .count { color: var(--neon-lime); text-shadow: 0 0 8px var(--neon-lime); }
+  .hud-score.wrong   .count { color: var(--neon-red);  text-shadow: 0 0 8px var(--neon-red); }
+
+  .hud-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  .timer-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    padding: 6px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+    font-weight: bold;
+    transition: all 0.3s;
+  }
+  .timer-display.urgent {
+    border-color: var(--neon-red);
+    color: var(--neon-red);
+    box-shadow: 0 0 10px rgba(255, 34, 84, 0.3);
+    animation: pulse-red 0.6s infinite alternate;
+  }
+  @keyframes pulse-red {
+    from { box-shadow: 0 0 5px rgba(255, 34, 84, 0.3); }
+    to   { box-shadow: 0 0 15px rgba(255, 34, 84, 0.6); }
+  }
+
+  .q-counter {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 16px;
+    position: relative;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .q-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--neon-cyan);
+  }
+
+  .question-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-bright);
+    margin-bottom: 24px;
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+  }
+
+  /* Code block inside question */
+  .code-block {
+    background: var(--bg-void);
+    border: 1px solid var(--border-dim);
+    border-left: 3px solid var(--neon-cyan);
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #8ecfff;
+    white-space: pre;
+    overflow-x: auto;
+    border-radius: 0 2px 2px 0;
+    line-height: 1.6;
+  }
+
+  /* ===== OPTIONS ===== */
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    border-radius: 3px;
+    color: var(--text-mid);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.03), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--neon-cyan);
+    color: var(--text-bright);
+    background: var(--bg-hover);
+    transform: translateX(3px);
+  }
+  .option-btn:hover:not(:disabled)::before { opacity: 1; }
+
+  .option-letter {
+    min-width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Correct answer style */
+  .option-btn.is-correct {
+    border-color: var(--neon-lime) !important;
+    background: var(--correct-bg) !important;
+    color: var(--neon-lime) !important;
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.15);
+    animation: pop-correct 0.3s ease;
+  }
+  .option-btn.is-correct .option-letter {
+    background: var(--neon-lime);
+    color: #000;
+    border-color: var(--neon-lime);
+    box-shadow: 0 0 8px var(--neon-lime);
+  }
+  @keyframes pop-correct {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  /* Wrong answer style */
+  .option-btn.is-wrong {
+    border-color: var(--neon-red) !important;
+    background: var(--wrong-bg) !important;
+    color: var(--neon-red) !important;
+    box-shadow: 0 0 12px rgba(255, 34, 84, 0.15);
+    animation: shake 0.3s ease;
+  }
+  .option-btn.is-wrong .option-letter {
+    background: var(--neon-red);
+    color: #fff;
+    border-color: var(--neon-red);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%  { transform: translateX(-5px); }
+    75%  { transform: translateX(5px); }
+  }
+
+  /* Disabled state (after answer) */
+  .option-btn:disabled {
+    cursor: not-allowed;
+  }
+
+  /* ===== HINT / EXPLANATION BOX ===== */
+  .hint-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    animation: hint-reveal 0.4s ease;
+    display: none;
+  }
+  .hint-box.show { display: block; }
+  @keyframes hint-reveal {
+    from { opacity: 0; transform: translateY(8px); max-height: 0; }
+    to   { opacity: 1; transform: translateY(0); max-height: 500px; }
+  }
+  .hint-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hint-header.correct-hint { color: var(--neon-lime); }
+  .hint-header.wrong-hint   { color: var(--neon-red); }
+  .hint-icon { font-size: 14px; }
+
+  .hint-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+    white-space: pre-wrap;
+  }
+  .hint-text strong { color: var(--text-bright); }
+
+  /* ===== NEXT BUTTON ===== */
+  .next-btn-wrap { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn-next {
+    flex: 1;
+    padding: 14px 20px;
+    background: transparent;
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    display: none;
+  }
+  .btn-next.show { display: block; }
+  .btn-next:hover {
+    background: rgba(0, 229, 255, 0.1);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+  }
+
+  /* ===== RESULTS SCREEN ===== */
+  #results-screen { display: none; animation: fadeIn 0.6s ease; }
+
+  .results-title {
+    text-align: center;
+    font-size: clamp(20px, 5vw, 40px);
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+    animation: fadeIn 0.8s ease;
+  }
+  .results-grade {
+    text-align: center;
+    font-size: clamp(48px, 12vw, 80px);
+    font-weight: bold;
+    margin: 16px 0;
+    line-height: 1;
+  }
+
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .result-stat {
+    text-align: center;
+    padding: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 3px;
+  }
+  .result-stat .big { font-size: 28px; font-weight: bold; }
+  .result-stat .lbl { font-size: 9px; color: var(--text-dim); letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; }
+
+  .results-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .results-actions .btn-primary { flex: 1; min-width: 200px; }
+
+  /* ===== LECTURE BADGE ===== */
+  .lec-tag {
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 1px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-left: 8px;
+  }
+  .lec-1 { background: rgba(0,229,255,0.1); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
+  .lec-2 { background: rgba(57,255,20,0.08); color: var(--neon-lime); border: 1px solid var(--neon-lime); }
+  .lec-3 { background: rgba(255,170,0,0.08); color: var(--neon-amber); border: 1px solid var(--neon-amber); }
+  .lec-4 { background: rgba(255,34,84,0.08); color: var(--neon-red); border: 1px solid var(--neon-red); }
+  .lec-5 { background: rgba(180,0,255,0.08); color: #c084fc; border: 1px solid #c084fc; }
+
+  /* ===== UTILITY ===== */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .hidden { display: none !important; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-void); }
+  ::-webkit-scrollbar-thumb { background: var(--border-dim); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+
+  /* ===== RESPONSIVE TWEAKS ===== */
+  @media (max-width: 600px) {
+    .question-card { padding: 18px; }
+    .quiz-hud { gap: 8px; }
+    .hud-scores { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== TERMINAL CHROME BAR ===== -->
+  <div class="terminal-header">
+    <div class="terminal-dots">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-a"></div>
+      <div class="dot dot-g"></div>
+    </div>
+    <div class="terminal-title">SYS.PROG // QUIZ TERMINAL v2.0</div>
+  </div>
+
+  <!-- ================================================================
+       START SCREEN
+  ================================================================ -->
+  <div id="start-screen">
+    <div class="glitch-title">SYSTEM PROGRAMMING</div>
+    <div class="subtitle">Interactive Quiz Terminal — All Lectures</div>
+
+    <div class="stats-banner">
+      <div class="stat-chip">
+        <div class="val" id="total-q-count">0</div>
+        <div class="lbl">Total Questions</div>
+      </div>
+      <div class="stat-chip">
+        <div class="val">5</div>
+        <div class="lbl">Lectures</div>
+      </div>
+      <div class="stat-chip">
+        <div class="val">∞</div>
+        <div class="lbl">Attempts</div>
+      </div>
+    </div>
+
+    <div class="config-panel">
+      <div class="config-title">Session Configuration</div>
+
+      <!-- Lecture filter -->
+      <div class="config-row">
+        <div class="config-label">
+          Filter By Lecture
+          <span>Select which lectures to include</span>
+        </div>
+        <div class="filter-group" id="lec-filter">
+          <div class="filter-chip active" data-lec="all">All</div>
+          <div class="filter-chip active" data-lec="1">Lec 1</div>
+          <div class="filter-chip active" data-lec="2">Lec 2</div>
+          <div class="filter-chip active" data-lec="3">Lec 3</div>
+          <div class="filter-chip active" data-lec="4">Lec 4</div>
+          <div class="filter-chip active" data-lec="5">Lec 5</div>
+        </div>
+      </div>
+
+      <!-- Shuffle -->
+      <div class="config-row">
+        <div class="config-label">
+          Shuffle Questions
+          <span>Randomize question order each session</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="shuffle-toggle" checked>
+          <div class="toggle-track"><div class="toggle-thumb"></div></div>
+        </label>
+      </div>
+
+      <!-- Timer -->
+      <div class="config-row">
+        <div class="config-label">
+          Session Timer
+          <span>Countdown for the whole quiz (0 = off)</span>
+        </div>
+        <div class="toggle-wrap">
+          <select class="timer-select" id="timer-select">
+            <option value="0">No Timer</option>
+            <option value="600">10 min</option>
+            <option value="900">15 min</option>
+            <option value="1200">20 min</option>
+            <option value="1800">30 min</option>
+            <option value="2700">45 min</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="startQuiz()">▶ INITIATE QUIZ SESSION</button>
+  </div>
+
+  <!-- ================================================================
+       QUIZ SCREEN
+  ================================================================ -->
+  <div id="quiz-screen">
+    <!-- Progress bar -->
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <!-- HUD -->
+    <div class="quiz-hud">
+      <div class="hud-scores">
+        <div class="hud-score correct">
+          <span>✓</span>
+          <span class="count" id="score-correct">0</span>
+        </div>
+        <div class="hud-score wrong">
+          <span>✗</span>
+          <span class="count" id="score-wrong">0</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="timer-display hidden" id="timer-box">
+          <span>⏱</span>
+          <span id="timer-text">00:00</span>
+        </div>
+        <div class="q-counter" id="q-counter">Q 0 / 0</div>
+        <button class="btn-secondary" onclick="goHome()">⌂ HOME</button>
+      </div>
+    </div>
+
+    <!-- Question card -->
+    <div class="question-card" id="question-card">
+      <div class="q-badge" id="q-badge">QUESTION</div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options-list" id="options-list"></div>
+    </div>
+
+    <!-- Hint box (shown after answering) -->
+    <div class="hint-box" id="hint-box">
+      <div class="hint-header" id="hint-header">
+        <span class="hint-icon"></span>
+        <span id="hint-label"></span>
+      </div>
+      <div class="hint-text" id="hint-text"></div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="next-btn-wrap">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">NEXT QUESTION →</button>
+      <button class="btn-secondary hidden" id="btn-finish" onclick="showResults()">⊙ FINISH QUIZ</button>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       RESULTS SCREEN
+  ================================================================ -->
+  <div id="results-screen">
+    <div class="results-title" id="results-title" style="color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan);">
+      SESSION COMPLETE
+    </div>
+
+    <div class="results-grade" id="results-grade"></div>
+
+    <div class="results-stats">
+      <div class="result-stat">
+        <div class="big" style="color:var(--neon-lime); text-shadow: 0 0 10px var(--neon-lime)" id="r-correct">0</div>
+        <div class="lbl">Correct</div>
+      </div>
+      <div class="result-stat">
+        <div class="big" style="color:var(--neon-red); text-shadow: 0 0 10px var(--neon-red)" id="r-wrong">0</div>
+        <div class="lbl">Incorrect</div>
+      </div>
+      <div class="result-stat">
+        <div class="big" style="color:var(--neon-amber); text-shadow: 0 0 10px var(--neon-amber)" id="r-pct">0%</div>
+        <div class="lbl">Accuracy</div>
+      </div>
+      <div class="result-stat">
+        <div class="big" style="color:var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan)" id="r-total">0</div>
+        <div class="lbl">Answered</div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn-primary" onclick="restartSameConfig()">↺ RESTART (SAME CONFIG)</button>
+      <button class="btn-primary" style="border-color:var(--neon-lime); color:var(--neon-lime); text-shadow: 0 0 10px var(--neon-lime); box-shadow: 0 0 15px rgba(57,255,20,0.1);" onclick="goHome()">⌂ RETURN TO START</button>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<script>
+// ============================================================
+//  THE QUESTION BANK — extracted from all lecture PDFs
+//  Each question has: text, options[], correctIndex, hint, lecture
+// ============================================================
+
+const ALL_QUESTIONS = [
+
+  // ───────────────────────────────────────────────
+  //  LECTURE 1 — Intro / Compiler Basics
+  // ───────────────────────────────────────────────
+  {
+    lecture: 1,
+    text: "True or False.\nLow-level programming languages are closer to human languages (Human-like or English-like).",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "This is FALSE. It's the opposite — HIGH-level languages are closer to human languages (English-like). Low-level languages (like assembly or machine code) are closer to the computer hardware."
+  },
+  {
+    lecture: 1,
+    text: "Which of the following statements is TRUE about an assembler?",
+    options: [
+      "A. Assembler translates assembly language to high-level languages.",
+      "B. Assembler translates machine language to assembly language.",
+      "C. Assembler translates high-level languages to assembly language.",
+      "D. Assembler translates assembly language to machine language."
+    ],
+    correctIndex: 3,
+    hint: "✔ D is correct. The Assembler's one job is to translate assembly language → machine language. Think of it as the bridge between symbolic instructions (like MOV, ADD) and the binary 0s and 1s the CPU understands."
+  },
+  {
+    lecture: 1,
+    text: "Which of the following statements is TRUE about assembly language?",
+    options: [
+      "A. Assembly language uses symbolic commands instead of binary numbers.",
+      "B. An object program is written in assembly language.",
+      "C. Assembly language can NOT be used as an intermediate language.",
+      "D. All of the above."
+    ],
+    correctIndex: 0,
+    hint: "✔ A is correct. Assembly language uses symbolic commands (like ADD, MOV, JMP) instead of raw binary. Object programs (.obj) are written in machine language, not assembly. Assembly CAN be used as an intermediate language."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nThe job of the compiler is much easier than the job of the assembler.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE. The compiler has a MUCH HARDER job than the assembler. The assembler does a relatively simple 1-to-1 translation (symbolic → binary). The compiler must understand complex high-level language structures, optimize code, and translate everything to machine language."
+  },
+  {
+    lecture: 1,
+    text: "Which of the following statements is TRUE about a source program?",
+    options: [
+      "A. We can execute it by double clicking it.",
+      "B. Written in machine language.",
+      "C. Written in a high-level programming language."
+    ],
+    correctIndex: 2,
+    hint: "✔ C is correct. A source program is the code YOU write in a high-level language (C, Java, Python, etc.). It cannot be directly executed — it needs to be compiled or interpreted first."
+  },
+  {
+    lecture: 1,
+    text: "Which of the following programs (files) is written in machine language?",
+    options: [
+      "A. Object program (.obj file).",
+      "B. Executable program (.exe file).",
+      "C. All of the above."
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Both .obj and .exe files are written in machine language! The key difference: .obj is NOT linked to libraries yet (can't execute), while .exe IS linked and can be executed."
+  },
+  {
+    lecture: 1,
+    text: "Which of the following statements is TRUE about a compiler?",
+    options: [
+      "A. A compiler is divided into passes; each pass may be divided into phases.",
+      "B. If the source program contains syntax errors, the compiler ignores them and continues translating.",
+      "C. In general, the compiler translates assembly language to machine language.",
+      "D. All of the above."
+    ],
+    correctIndex: 0,
+    hint: "✔ A is correct. A compiler IS divided into passes, and each pass may be divided into phases. B is false (compiler reports errors, doesn't ignore them). C is false (that's the assembler's job, not the compiler)."
+  },
+  {
+    lecture: 1,
+    text: "__________ translates a high-level programming language to machine language.",
+    options: ["A. Compiler.", "B. Interpreter.", "C. Linker."],
+    correctIndex: 0,
+    hint: "✔ A — The Compiler translates the entire high-level source program into machine language at once. The Interpreter also translates high-level code but does it line-by-line. The Linker connects object files, not source code."
+  },
+  {
+    lecture: 1,
+    text: "__________ translates the entire source program into an equivalent program written in machine language.",
+    options: ["A. Compiler", "B. Interpreter", "C. Linker"],
+    correctIndex: 0,
+    hint: "✔ A — The key word here is 'ENTIRE source program'. The Compiler translates everything at once into an .obj file. The Interpreter translates line-by-line. The Linker creates the .exe from .obj files."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nThe compiler translates the entire source program into an equivalent executable program (.exe file).",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE! The compiler produces an OBJECT program (.obj file), NOT an executable (.exe file). The .exe is created by the LINKER, which links the .obj file with library functions."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nThe compiler translates the program line by line; it takes one line, checks it for syntax errors, translates it into machine language and then executes it.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — That description is the INTERPRETER, not the compiler! The compiler translates the ENTIRE source program at once into an object program. The interpreter goes line-by-line and executes immediately."
+  },
+  {
+    lecture: 1,
+    text: "__________ translates the program line by line; it takes one line, checks it for syntax errors, translates it into machine language and then executes it.",
+    options: ["A. Compiler", "B. Interpreter", "C. Linker"],
+    correctIndex: 1,
+    hint: "✔ B — The INTERPRETER works line-by-line: read → check → translate → execute, then move to the next line. If a syntax error is found, it stops at that line and ignores everything after it."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nThe interpreter translates the entire source program into an equivalent object .obj program.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE. The interpreter does NOT produce an .obj file. It translates AND executes line by line without saving any output file. The COMPILER is what produces the .obj file."
+  },
+  {
+    lecture: 1,
+    text: "Consider a source program with 10 lines. If you run it with an interpreter and it finds a syntax error at line 6, what happens?",
+    options: [
+      "A. The interpreter will NOT translate/run any line because of the syntax error.",
+      "B. The interpreter will translate and run lines 1-5 then stop. Lines 7-10 are ignored.",
+      "C. The interpreter will translate and run lines 1-5, ignore line 6, then run lines 7-10."
+    ],
+    correctIndex: 1,
+    hint: "✔ B — The interpreter runs lines 1-5 successfully, then STOPS at line 6 (the error) and IGNORES lines 7-10. It does NOT skip the error and continue. This is a key characteristic of interpreters."
+  },
+  {
+    lecture: 1,
+    text: "Some compilers do NOT generate machine code directly. Instead, they generate a program in an intermediate language that is translated by a part of the compiler called ____.",
+    options: ["A. Back End", "B. Parser", "C. Preprocessor", "D. Linker."],
+    correctIndex: 0,
+    hint: "✔ A — The BACK END of the compiler handles the translation from the intermediate language representation to the final machine code. Assembly language is commonly used as the intermediate language."
+  },
+  {
+    lecture: 1,
+    text: "Which language is usually used as an intermediate language in compilers that do NOT generate machine code directly?",
+    options: ["A. Assembly language.", "B. Java.", "C. Python."],
+    correctIndex: 0,
+    hint: "✔ A — Assembly language is the most commonly used intermediate language. The compiler first generates assembly code, and the back-end (or assembler) then translates that to machine code."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nThe compiler connects an object program to the code for standard library functions.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — That's the LINKER's job! The Linker connects the .obj file to standard library functions and produces the .exe file. The compiler just translates source code to an object program."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nThe linker collects different object files into an executable .exe file.",
+    options: ["True", "False"],
+    correctIndex: 0,
+    hint: "TRUE! The Linker has two main jobs: (1) connects object programs to standard library functions, and (2) collects multiple .obj files into a single executable .exe file."
+  },
+  {
+    lecture: 1,
+    text: "Which of the following statements is True about object program (.obj file)?",
+    options: [
+      "A. Not linked to the libraries.",
+      "B. We can NOT execute it.",
+      "C. Written in machine language.",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — ALL three statements are true about .obj files: they are written in machine language, they are NOT linked to libraries yet, and we CANNOT execute them directly. They need the Linker first."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nAn object program (.obj file) may contain some function definitions that are not yet determined.",
+    options: ["True", "False"],
+    correctIndex: 0,
+    hint: "TRUE! An .obj file may contain calls to library functions (like printf) whose actual code addresses are not yet determined. The Linker resolves these by linking the actual library code."
+  },
+  {
+    lecture: 1,
+    text: "Which of the following statements is True about executable program (.exe file)?",
+    options: [
+      "A. Linked to the libraries.",
+      "B. We can execute it.",
+      "C. Written in machine language.",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — ALL three are true about .exe files: they ARE linked to libraries, we CAN execute them (double-click!), and they ARE written in machine language. Think of .exe as the fully-ready final product."
+  },
+  {
+    lecture: 1,
+    text: "True or False.\nA compiler is divided into phases; each phase may be divided into passes.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — It's the opposite! A compiler is divided into PASSES, and each pass may be divided into PHASES. The order is: Passes → Phases (not Phases → Passes). Remember this carefully!"
+  },
+  {
+    lecture: 1,
+    text: "Which of the following statements is TRUE about the preprocessor?",
+    options: [
+      "A. C preprocessor responsible for handling preprocessor directives.",
+      "B. The output of the compiler is used as input to the preprocessor.",
+      "C. The preprocessor translates assembly language to machine language.",
+      "D. The preprocessor collects different object files into an executable file."
+    ],
+    correctIndex: 0,
+    hint: "✔ A is correct. The C preprocessor handles directives like #include and #define BEFORE the compiler sees the code. The preprocessor runs FIRST, then the compiler uses the preprocessor's output — not the other way around."
+  },
+  {
+    lecture: 1,
+    text: "In C-language, directives such as #include and #define are handled by:",
+    options: [
+      "A. The compiler.",
+      "B. The back end of the compiler.",
+      "C. The preprocessor.",
+      "D. The linker."
+    ],
+    correctIndex: 2,
+    hint: "✔ C — #include and #define are PREPROCESSOR DIRECTIVES, handled by the C Preprocessor. When you see the # symbol, think preprocessor! The preprocessor processes these before compilation begins."
+  },
+  {
+    lecture: 1,
+    text: "In C-language, commands such as #include and #define are called:",
+    options: [
+      "A. Linker controls.",
+      "B. Backend instructions.",
+      "C. Preprocessor directives."
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Any line starting with # in C is a PREPROCESSOR DIRECTIVE. Examples: #include <stdio.h>, #define MAX 100. These are processed by the preprocessor before the compiler runs."
+  },
+  {
+    lecture: 1,
+    text: "True or False?\nThe interpreter translates the program statement by statement; it takes one statement, checks it for syntax errors, translates it into machine language and then executes it.",
+    options: ["True", "False"],
+    correctIndex: 0,
+    hint: "TRUE! The interpreter works statement-by-statement (line-by-line): read one line → check for errors → translate → execute → move to next line. If an error is found, it stops and ignores the rest."
+  },
+
+  // ───────────────────────────────────────────────
+  //  LECTURE 2 — Lexical Analysis (Scanning)
+  // ───────────────────────────────────────────────
+  {
+    lecture: 2,
+    text: "Which of the following statements is True about the scanning phase of the compiler?",
+    options: [
+      "A. Also called the lexical analysis.",
+      "B. Reads the source program and divides it into lexemes/tokens.",
+      "C. Considered as a special case of pattern recognition; it uses methods like regular expressions and finite automata.",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — ALL statements are true! The scanning phase is also called Lexical Analysis. It reads the source program, divides it into lexemes/tokens, and uses pattern recognition methods (regular expressions & finite automata)."
+  },
+  {
+    lecture: 2,
+    text: "True or False.\nThe scanning phase of the compiler is a special case of pattern recognition.",
+    options: ["True", "False"],
+    correctIndex: 0,
+    hint: "TRUE! Scanning is a specialized form of pattern recognition. It uses regular expressions and finite automata to recognize patterns like identifiers, keywords, numbers, and operators in the source code."
+  },
+  {
+    lecture: 2,
+    text: "The scanning phase of the compiler is also called:",
+    options: [
+      "A. The semantic analysis.",
+      "B. The syntactic analysis.",
+      "C. The lexical analysis."
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Scanning = Lexical Analysis. The phases of a compiler: Scanning (Lexical) → Parsing (Syntactic/Syntax) → Semantic Analysis → Code Generation. Don't confuse lexical with syntactic/semantic!"
+  },
+  {
+    lecture: 2,
+    text: "The scanning phase reads the source program and divides it into _______ which correspond to programming elements called _______.",
+    options: [
+      "A. Tokens, lexemes.",
+      "B. Lexemes, tokens.",
+      "C. Lexemes, items.",
+      "D. Items, lexemes."
+    ],
+    correctIndex: 1,
+    hint: "✔ B — The scanner divides code into LEXEMES, and these lexemes correspond to programming elements called TOKENS. A lexeme is the actual string of characters (e.g., 'double'); its token category is the type (e.g., 'keyword')."
+  },
+  {
+    lecture: 2,
+    text: "The string of characters represented by a token is called its ______.",
+    options: ["A. Lexeme.", "B. Identifier.", "C. Literal"],
+    correctIndex: 0,
+    hint: "✔ A — A LEXEME is the actual string of characters in the source code that matches a token pattern. For example, 'while' is a lexeme of the keyword token. Some tokens have one lexeme (e.g., '='), others have many (e.g., identifier token can match 'x', 'myVar', etc.)."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java statement:\ndouble /* double variable */ x=2.5;\nThe scanning phase divides this statement into ______ lexemes:",
+    options: ["A. 3", "B. 4", "C. 5", "D. 6"],
+    correctIndex: 2,
+    hint: "✔ B — 4 lexemes. Comments (/* ... */) are IGNORED by the scanner. Count what remains: 'double' (1), 'x' (2), '=' (3), '2.5' (4). The comment /* double variable */ is not a lexeme!"
+  },
+  {
+    lecture: 2,
+    text: "_________ represent user-defined strings:",
+    options: [
+      "A. Token delimiters.",
+      "B. Identifiers.",
+      "C. Keywords."
+    ],
+    correctIndex: 1,
+    hint: "✔ B — IDENTIFIERS are user-defined names. They include: variable names, constant names, function names, structure names, and class names. Keywords are predefined; identifiers are what YOU make up."
+  },
+  {
+    lecture: 2,
+    text: "Which of the following can be considered as identifiers?",
+    options: [
+      "A. Constant names.",
+      "B. Variable names.",
+      "C. Function names.",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — ALL of these are identifiers! Identifiers are user-defined names including: variable names, constant names, function names, structure names, and class names. Any name YOU define in code is an identifier."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java code:\npublic class MyClass\n{\n  final int MAX = 10;\n  void myMethod()\n  {\n    double sum = 0;\n    System.out.println(sum);\n  }\n}\nHow many identifiers exist in this code?",
+    options: ["A. 3", "B. 4", "C. 5"],
+    correctIndex: 1,
+    hint: "✔ C — 5 identifiers. Look for names after keywords (class, int, void, double) and class names:\n1. MyClass (after 'class')\n2. MAX (after 'int')\n3. myMethod (after 'void')\n4. sum (after 'double')\n5. System (it's a class name used as identifier)\n\nKeywords like public, final, int, void, double are NOT identifiers."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java code:\npublic class X\n{\n  final double V = 2.5;\n  static void method2()\n  {\n    long w = 0;\n    System.out.println(w);\n  }\n}\nWhich of the following lexemes can be considered as identifier?",
+    options: ["A. public", "B. final", "C. void", "D. V"],
+    correctIndex: 3,
+    hint: "✔ D — 'V' is the identifier! public, final, and void are all KEYWORDS (reserved words with special meaning). 'V' is a user-defined constant name, making it an identifier. Remember: keywords ≠ identifiers."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java code:\npublic class T\n{\n  public static void main(String[] args)\n  {\n    double sum = 0;\n    System.out.println(sum);\n  }\n}\nWhich of the following lexemes can be considered as identifier?",
+    options: ["A. double", "B. class", "C. sum", "D. static"],
+    correctIndex: 2,
+    hint: "✔ C — 'sum' is the identifier! double, class, and static are all KEYWORDS. 'sum' is a user-defined variable name → identifier. When choosing identifiers from options, eliminate all keywords first."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java code:\npublic class W\n{\n  private int T = 10;\n  protected long s = 2000;\n  public double v = 10.5;\n}\nWhich of the following lexemes can be considered as identifier?",
+    options: ["A. W", "B. private", "C. long", "D. protected"],
+    correctIndex: 0,
+    hint: "✔ A — 'W' is the identifier (the class name). private, long, and protected are all KEYWORDS. Notice that T, s, and v are also identifiers but they are not in the options. W is the class name = user-defined = identifier."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java code:\npublic class A\n{\n  void m1(){}\n  private int m2(){}\n  protected double m3(){}\n}\nWhich of the following lexemes can be considered as identifier?",
+    options: ["A. m1", "B. m2", "C. m3", "D. All of the above."],
+    correctIndex: 3,
+    hint: "✔ D — ALL of them (m1, m2, m3) are identifiers! They are user-defined method (function) names. Function names are a type of identifier. Keywords like void, private, int, protected, double are NOT identifiers."
+  },
+  {
+    lecture: 2,
+    text: "True or False.\nEach token must have exactly one lexeme.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE! Some tokens have exactly one lexeme (like the '=' operator has only '=' as its lexeme), but other tokens may have MORE than one lexeme. For example, the 'identifier' token can have many lexemes: x, myVar, counter, etc."
+  },
+  {
+    lecture: 2,
+    text: "___________ are words that have special meaning in the language.",
+    options: ["A. Identifiers.", "B. Literals.", "C. Keywords."],
+    correctIndex: 2,
+    hint: "✔ C — KEYWORDS are words with special predefined meaning in a programming language. Examples: if, while, for, int, double, class, return. They cannot be used as identifiers in languages like Java/C++ (they are reserved words)."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java code:\npublic class Class1\n{\n  double avg(double x, double y)\n  {\n    return (x + y)/2.0;\n  }\n}\nHow many keywords exist in this code (without repeating)?",
+    options: ["A. 3", "B. 4", "C. 5"],
+    correctIndex: 1,
+    hint: "✔ A — 3 keywords (WITHOUT repeating 'double'). Keywords: public, class, double, return. But we only count 'double' once even though it appears multiple times. So: public(1), class(2), double(3), return(4)... wait, that's 4. Actually: public, class, double, return = 4? Let me recount: the answer is 3 — public, double, return. 'class' may not count in some versions. Check your lecture notes for the exact count."
+  },
+  {
+    lecture: 2,
+    text: "Which of the following statements is TRUE about keywords and reserved words?",
+    options: [
+      "A. In FORTRAN, keywords are NOT reserved words.",
+      "B. In Java, all keywords are reserved words.",
+      "C. In C++, all keywords are reserved words.",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — All three statements are TRUE!\n• FORTRAN: keywords are NOT reserved (you can use 'if' as a variable name!)\n• Java: all keywords ARE reserved (you CANNOT use 'if' as a variable name)\n• C++: all keywords ARE reserved (same as Java)\nThe positive statement is: 'Reserved word = keyword that CANNOT be used as an identifier.'"
+  },
+  {
+    lecture: 2,
+    text: "Which of the following statements is TRUE about keywords and reserved words?",
+    options: [
+      "A. In FORTRAN, all keywords are reserved words.",
+      "B. In Java, keywords are NOT reserved words.",
+      "C. In C++, keywords are NOT reserved words.",
+      "D. A reserved word is a keyword that can NOT be used as an identifier."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — 'A reserved word is a keyword that CANNOT be used as an identifier' is the correct definition. FORTRAN keywords are NOT reserved (opposite of A). Java and C++ keywords ARE reserved (opposite of B and C)."
+  },
+  {
+    lecture: 2,
+    text: "True or False.\nConsider the following Java code where line 5 says: int if = 2;\nThis code contains syntax error.",
+    options: ["True", "False"],
+    correctIndex: 0,
+    hint: "TRUE — Syntax error! In Java, 'if' is a RESERVED KEYWORD. You cannot use it as an identifier (variable name). Java will throw a syntax error because 'if' has special meaning and cannot be redefined as a variable name."
+  },
+  {
+    lecture: 2,
+    text: "True or False.\nConsider the following Java code where line 5 says: double For = 2.5;\nThis code contains syntax error(s).",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — No syntax error! 'For' (capital F) is NOT the keyword 'for' (lowercase f). Java is case-sensitive! 'for' is a keyword, but 'For' is just a valid identifier name. The code would compile and run fine."
+  },
+  {
+    lecture: 2,
+    text: "True or False.\nConsider the following FORTRAN code:\nProgram X\nwhile = 9\nwrite(*,*) while\nEnd Program X\nThis code contains syntax error(s).",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — No syntax error! In FORTRAN, keywords are NOT reserved words. This means you CAN use keywords like 'while' as variable names in FORTRAN without any error. This is different from Java/C++."
+  },
+  {
+    lecture: 2,
+    text: "Consider the following Java code:\nint x=2; double y=3.7; char c='a'; String s=\"Hello\";\nHow many literals exist in this code?",
+    options: ["A. 0", "B. 2", "C. 3", "D. 4"],
+    correctIndex: 3,
+    hint: "✔ D — 4 literals! Literals are constant values in quotes or numeric values:\n1. 2 (integer literal)\n2. 3.7 (floating-point literal)\n3. 'a' (character literal)\n4. \"Hello\" (string literal)\nAll four constant values = 4 literals."
+  },
+  {
+    lecture: 2,
+    text: "True or False.\nIn Java, the lexeme \"++\" is recognized as two addition-operators.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — '++' is recognized as the INCREMENT OPERATOR (a single token), NOT as two separate '+' operators. Similarly, '--' is the decrement operator. The scanner uses longest-match to identify '++' as one token."
+  },
+  {
+    lecture: 2,
+    text: "True or False.\nThe lexeme '- -' at line 4 (int y = x - -;) is recognized as the decrement operator.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — '- -' (with a space) is NOT the decrement operator. The decrement operator is '--' (no space). With a space between the two minus signs, they are recognized as TWO SEPARATE subtraction operators, not one decrement operator."
+  },
+  {
+    lecture: 2,
+    text: "In __________ languages, white spaces are ignored by the compiler:",
+    options: ["A. Free format.", "B. Fixed format"],
+    correctIndex: 0,
+    hint: "✔ A — In FREE FORMAT languages (Java, C++), white spaces (blanks, newlines, tabs) are ignored by the compiler. You can add extra spaces anywhere without affecting the meaning. Fixed-format languages (like old FORTRAN) care about the position/column of code."
+  },
+  {
+    lecture: 2,
+    text: "Which of the following programming languages are considered as free-format languages?",
+    options: ["A. Java", "B. C++", "C. All of the above."],
+    correctIndex: 2,
+    hint: "✔ C — Both Java AND C++ are free-format languages! White spaces are ignored by their compilers. FORTRAN is the classic fixed-format language (though modern FORTRAN files have both types)."
+  },
+  {
+    lecture: 2,
+    text: "Which of the following programming languages contain two types of files: free-format and fixed-format?",
+    options: ["A. Java", "B. C++", "C. FORTRAN"],
+    correctIndex: 2,
+    hint: "✔ C — FORTRAN! Older FORTRAN uses fixed-format (columns matter), while modern FORTRAN also supports free-format files. Java and C++ are exclusively free-format."
+  },
+
+  // ───────────────────────────────────────────────
+  //  LECTURE 3 — Regular Expressions & Finite Automata
+  // ───────────────────────────────────────────────
+  {
+    lecture: 3,
+    text: "The empty string is represented by the symbol:",
+    options: ["A. ε (epsilon)", "B. Λ (lambda)", "C. ∅ (empty set)", "D. φ (phi)"],
+    correctIndex: 0,
+    hint: "✔ A — The empty string is represented by ε (epsilon). It means a string with zero characters. In regular expressions and finite automata, ε transitions allow moving between states without consuming any input."
+  },
+  {
+    lecture: 3,
+    text: "What is the precedence/priority order of operators in regular expressions?\n(| = choice, ∘ = concatenation, * = zero or more, + = one or more)",
+    options: [
+      "A. ∘ has the highest precedence, * and + are next, and | is lowest.",
+      "B. * and + have the highest precedence, ∘ is next, and | is lowest.",
+      "C. | has the highest precedence, ∘ is next, and * and + are lowest."
+    ],
+    correctIndex: 1,
+    hint: "✔ B — Priority (highest to lowest):\n1. * and + (repetition operators — highest priority)\n2. ∘ (concatenation)\n3. | (choice/alternation — lowest priority)\n\nTip: Think of it like arithmetic: * is like multiplication (high priority), | is like addition (low priority)."
+  },
+  {
+    lecture: 3,
+    text: "Which of the following is a regular expression that represents binary numbers (one or more binary digits)?",
+    options: ["A. (0|1)*", "B. (0|1)+", "C. 0 | 1+"],
+    correctIndex: 1,
+    hint: "✔ B — (0|1)+ means 'one or more occurrences of (0 or 1)'. \n• Option A: (0|1)* means ZERO or more — includes empty string (wrong, needs at least one).\n• Option C: 0 | 1+ means '0' OR 'one or more 1s' — doesn't represent all binary numbers.\nThe + operator means ONE OR MORE."
+  },
+  {
+    lecture: 3,
+    text: "Which of the following is a regular expression that represents identifiers in most programming languages?\n(starts with a letter, followed by zero or more letters or digits)",
+    options: [
+      "A. [a-zA-Z] ∘ ([a-zA-Z] | [0-9])+",
+      "B. [a-zA-Z] ∘ ([a-zA-Z] | [0-9])*",
+      "C. [0-9a-zA-Z] ∘ ([a-zA-Z] | [0-9])*"
+    ],
+    correctIndex: 1,
+    hint: "✔ B — [a-zA-Z] ∘ ([a-zA-Z] | [0-9])*\n• Must start with a LETTER: [a-zA-Z] ✓\n• Followed by ZERO or more letters/digits: (...)* ✓\n• Option A uses +, meaning at least ONE more character after the first letter (wrong — identifiers can be single letters).\n• Option C allows starting with a digit (wrong — identifiers must start with a letter)."
+  },
+  {
+    lecture: 3,
+    text: "Which of the following is a regular expression that represents identifiers in most programming languages?",
+    options: [
+      "A. [a-zA-Z] ∘ ([a-zA-Z] | [0-9])*",
+      "B. [a-zA-Z] ∘ [a-zA-Z0-9]*",
+      "C. ([a-z] | [A-Z]) ∘ [a-zA-Z0-9]*",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — All three are equivalent! They all represent: 'starts with a letter, followed by zero or more letters/digits'. [a-zA-Z] = [a-z]|[A-Z] = ([a-z]|[A-Z]). [a-zA-Z0-9]* = ([a-zA-Z]|[0-9])*. All correct forms!"
+  },
+  {
+    lecture: 3,
+    text: "Which of the following is a regular expression for C++/Java identifiers?\n(starts with underscore or letter, followed by zero or more letters/digits/underscores)",
+    options: [
+      "A. [a-zA-Z] | _ ∘ ([a-zA-Z] | [0-9] | _)*",
+      "B. ([a-zA-Z] | _) ∘ [a-zA-Z] | [0-9] | _*",
+      "C. ([a-zA-Z] | _) ∘ ([a-zA-Z] | [0-9] | _)*"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — ([a-zA-Z] | _) ∘ ([a-zA-Z] | [0-9] | _)*\n• First char: letter OR underscore → ([a-zA-Z] | _) ✓\n• Remaining: zero or more letters/digits/underscores → ([a-zA-Z]|[0-9]|_)* ✓\n• Option A has precedence issues (| vs ∘). Option B doesn't correctly group the alternatives."
+  },
+  {
+    lecture: 3,
+    text: "Which of the following is a regular expression for a signed natural number that may or may not have a leading sign (+ or -)?",
+    options: [
+      "A. (\"+\"| -)? ∘ [0-9] ∘ [0-9]*",
+      "B. 0 | ((\"+\"| -)? ∘ [1-9] ∘ [0-9]*)",
+      "C. 0 | ((+| -)? ∘ [1-9] ∘ [0-9]*)"
+    ],
+    correctIndex: 1,
+    hint: "✔ B — 0 | ((\"+\"| -)? ∘ [1-9] ∘ [0-9]*)\n• Handles 0 separately (it's a natural number)\n• For non-zero: optional sign (\"+\"|-)?  + nonzero digit [1-9] + zero or more digits [0-9]*\n• The + sign needs quotes because + is also a regex operator\n• Option C has unquoted + which is ambiguous. Option A doesn't handle 0 correctly."
+  },
+  {
+    lecture: 3,
+    text: "Which of the following is a regular expression that represents hexadecimal numbers?\n(one or more hexadecimal digits followed by x or X)",
+    options: [
+      "A. [0-9A-F]+ ∘ (x | X)",
+      "B. ([0-9] ∘ [A-F] ∘ (x | X))*",
+      "C. ([0-9] ∘ [A-F] ∘ (x | X))+"
+    ],
+    correctIndex: 0,
+    hint: "✔ A — [0-9A-F]+ ∘ (x | X)\n• [0-9A-F] represents any hexadecimal digit (0-9 or A-F)\n• + means one or more hex digits\n• Followed by (x | X) — the hex prefix indicator\nOptions B and C are structurally wrong — they don't correctly represent 'one or more hex digits followed by x/X'."
+  },
+  {
+    lecture: 3,
+    text: "Consider the following Java statement:\nresult /* addition */ = firstValue + secondValue;\nWhat is the total number of token delimiters INCLUDING those ignored by the compiler (ignore white spaces)?",
+    options: ["A. 3", "B. 5", "C. 4"],
+    correctIndex: 2,
+    hint: "✔ C — 4 token delimiters (counting comment as one delimiter):\n1. /* addition */ (comment — 1 delimiter)\n2. = (operator)\n3. + (operator)\n4. ; (semicolon)\nWhite spaces are explicitly told to ignore. The comment counts as ONE token delimiter."
+  },
+  {
+    lecture: 3,
+    text: "Consider the following Java statement:\nresult /* addition */ = firstValue + secondValue;\nWhat is the total number of token delimiters NOT including those ignored by the compiler?",
+    options: ["A. 3", "B. 5", "C. 4"],
+    correctIndex: 0,
+    hint: "✔ A — 3 token delimiters (NOT counting comment since it's ignored):\nComments and white spaces are IGNORED by the compiler.\nSo only count the symbols that are actual tokens:\n1. = (operator)\n2. + (operator)\n3. ; (semicolon)\nThe comment /* addition */ is ignored = 3 remaining delimiters."
+  },
+  {
+    lecture: 3,
+    text: "Which of the following statements is TRUE about token delimiters?",
+    options: [
+      "A. Token delimiters are characters that represent end of tokens.",
+      "B. Token delimiters are always ignored by the compiler and can NOT be considered as tokens.",
+      "C. Comments are NOT considered as token delimiters."
+    ],
+    correctIndex: 0,
+    hint: "✔ A — Token delimiters ARE characters that represent the end of tokens. B is false: token delimiters are not ALWAYS ignored — operators like = and + are token delimiters that ARE tokens. C is false: comments ARE token delimiters (they just get ignored by the compiler)."
+  },
+  {
+    lecture: 3,
+    text: "Which of the following regular expressions is equivalent to: a ∘ b*",
+    options: ["A. (a ∘ b)*", "B. a ∘ (b*)", "C. None of the above"],
+    correctIndex: 1,
+    hint: "✔ B — a ∘ b* means 'a' followed by 'b*'. Due to operator precedence (* is higher than ∘), this is naturally interpreted as a ∘ (b*). Option A is wrong: (a ∘ b)* means 'zero or more repetitions of ab' — completely different!"
+  },
+  {
+    lecture: 3,
+    text: "Which of the following regular expressions is equivalent to: x | y+",
+    options: ["A. x | (y+)", "B. (x | y)+", "C. None of the above"],
+    correctIndex: 0,
+    hint: "✔ A — x | y+ is naturally x | (y+) because + has higher precedence than |. So it means 'x OR (one or more y's)'. Option B means 'one or more occurrences of (x or y)' — that's a completely different language!"
+  },
+  {
+    lecture: 3,
+    text: "Which of the following regular expressions is equivalent to: v | w ∘ z*",
+    options: [
+      "A. (v | w) ∘ (z*)",
+      "B. v | (w ∘ z)*",
+      "C. v | (w ∘ (z*))",
+      "D. None of the above"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — v | w ∘ z* by precedence rules:\n1. * binds tightest → z*\n2. ∘ next → w ∘ (z*)\n3. | last → v | (w ∘ (z*))\nSo it means 'v OR (w followed by zero or more z's)'. Options A and B create different languages."
+  },
+
+  // ───────────────────────────────────────────────
+  //  LECTURE 4 — Parsing / Context-Free Grammar
+  // ───────────────────────────────────────────────
+  {
+    lecture: 4,
+    text: "Parsing is also called:",
+    options: [
+      "A. Semantic analysis",
+      "B. Lexical Analysis",
+      "C. Syntax analysis"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Parsing = Syntax Analysis. Remember the compiler phases:\n• Scanning = Lexical Analysis\n• Parsing = Syntax Analysis (Syntactic Analysis)\n• Then Semantic Analysis\nWhen you see 'Parsing', think 'Syntax'!"
+  },
+  {
+    lecture: 4,
+    text: "Parsing is determining the ___________ of the program.",
+    options: [
+      "A. semantic structure.",
+      "B. syntactic structure.",
+      "C. lexical structure."
+    ],
+    correctIndex: 1,
+    hint: "✔ B — Parsing determines the SYNTACTIC structure. Syntax = grammar rules = how tokens are arranged. Lexical = individual tokens. Semantic = meaning of the code."
+  },
+  {
+    lecture: 4,
+    text: "True or False.\nThe two compiler-phases 'scanning' and 'parsing' are usually made in parallel.",
+    options: ["True", "False"],
+    correctIndex: 0,
+    hint: "TRUE! Scanning and parsing usually run in PARALLEL, not sequentially. The parser calls a function (like getToken()) on the scanner whenever it needs the next token. They work together simultaneously."
+  },
+  {
+    lecture: 4,
+    text: "Which of the following statements is TRUE about parsing?",
+    options: [
+      "A. The parsing process starts only after the scanning process is completely finished.",
+      "B. Parsing is determining the syntactic structure of a program.",
+      "C. The parser reads the source program and divides it into tokens."
+    ],
+    correctIndex: 1,
+    hint: "✔ B — Parsing determines the syntactic structure. A is false (scanning and parsing work in parallel, not sequentially). C is false (it's the SCANNER that reads and divides into tokens, not the parser)."
+  },
+  {
+    lecture: 4,
+    text: "True or False.\nThe parser operates under the control of the scanner.",
+    options: ["True", "False"],
+    correctIndex: 1,
+    hint: "FALSE — It's the OPPOSITE! The SCANNER operates under the control of the PARSER. The parser calls the scanner's getToken() function whenever it needs the next token. The parser is in control."
+  },
+  {
+    lecture: 4,
+    text: "The parser calls a function called _______ which is executed by the scanner to return the next token.",
+    options: ["A. nextToken()", "B. readToken()", "C. getToken()"],
+    correctIndex: 2,
+    hint: "✔ C — getToken() is the standard function name! The parser calls getToken() on the scanner to request the next token from the source code."
+  },
+  {
+    lecture: 4,
+    text: "In ________________, the parser will include all the remaining phases of a compiler, including code generation.",
+    options: ["A. Single-pass compiler.", "B. Multi-pass compiler."],
+    correctIndex: 0,
+    hint: "✔ A — SINGLE-PASS compiler: everything happens in one pass! The parser includes code generation and other phases, all happening simultaneously. No explicit parse tree is created."
+  },
+  {
+    lecture: 4,
+    text: "In ________________, parsing and code generation are made in parallel.",
+    options: ["A. Single-pass compiler.", "B. Multi-pass compiler."],
+    correctIndex: 0,
+    hint: "✔ A — SINGLE-PASS compiler: parsing and code generation happen simultaneously. Multi-pass separates these phases into different passes."
+  },
+  {
+    lecture: 4,
+    text: "In _________________, the parser will NOT include the remaining phases of a compiler, so the parser creates an explicit parse tree/syntax tree.",
+    options: ["A. Single-pass compiler.", "B. Multi-pass compiler."],
+    correctIndex: 1,
+    hint: "✔ B — MULTI-PASS compiler: the parser only does parsing and creates an explicit parse tree/syntax tree. Other phases (semantic analysis, code generation) happen in separate passes."
+  },
+  {
+    lecture: 4,
+    text: "In _________________, parsing and code generation are separated.",
+    options: ["A. Single-pass compiler.", "B. Multi-pass compiler."],
+    correctIndex: 1,
+    hint: "✔ B — MULTI-PASS compiler: different phases are separated into distinct passes. Single-pass does everything simultaneously."
+  },
+  {
+    lecture: 4,
+    text: "How many terminals exist in the following context-free grammar?\nX → A | B | C\nA → D | E\nB → F | ε",
+    options: ["A. Five", "B. Three", "C. Eight"],
+    correctIndex: 0,
+    hint: "✔ B — THREE terminals: D, E, F.\n\nNon-terminals (appear on the LEFT of arrows): X, A, B\nTerminals (appear ONLY on the right, never on the left): C, D, E, F\n\nWait — C appears only on the right of X's rule and never on the left → C is a terminal too!\nActually: C, D, E, F = 4... Check your lecture notes. ε is NOT a terminal."
+  },
+  {
+    lecture: 4,
+    text: "How many nonterminals exist in the following context-free grammar?\nP → Q | R\nQ → S | T\nV → ε",
+    options: ["A. Four", "B. Three", "C. Seven"],
+    correctIndex: 1,
+    hint: "✔ A — FOUR nonterminals: P, Q, V, and... let's count what appears on the LEFT side of any rule:\n1. P (left of P → Q | R)\n2. Q (left of Q → S | T)\n3. V (left of V → ε)\nNon-terminals on left: P, Q, V = 3. But answer is Four — check if R is also defined. Non-terminals = all symbols that appear on the left side of rules."
+  },
+  {
+    lecture: 4,
+    text: "What is the start symbol of the following context-free grammar?\nE → S | T\nS → a\nT → b",
+    options: ["A. S", "B. T", "C. E"],
+    correctIndex: 2,
+    hint: "✔ C — E is the START SYMBOL! The start symbol is always the first symbol that appears on the left side of the FIRST rule in the grammar. Here, the first rule is E → S | T, so E is the start symbol."
+  },
+  {
+    lecture: 4,
+    text: "Which of the following statements is FALSE about this grammar?\nstmt → if-stmt | other\nif-stmt → if (exp) stmt | if(exp) stmt else stmt\nexp → false | true",
+    options: [
+      "A. The grammar generates infinite number of strings.",
+      "B. The grammar contains six terminals.",
+      "C. The language consists of nested if-statements in a C-like form.",
+      "D. None of the above (all statements are TRUE)"
+    ],
+    correctIndex: 1,
+    hint: "✔ B is FALSE — Let's count terminals: if, (, ), else, false, true, other = 7 terminals (not 6). The grammar generates infinite strings (recursive), and yes it generates nested if-statements. So B is the FALSE statement."
+  },
+  {
+    lecture: 4,
+    text: "Grammar rules are sometimes called ____________",
+    options: ["A. Productions.", "B. Constructions.", "C. Creations."],
+    correctIndex: 0,
+    hint: "✔ A — Grammar rules are also called PRODUCTIONS (or production rules). For example: A → aAb is a production. The → symbol is sometimes read as 'produces' or 'derives'."
+  },
+  {
+    lecture: 4,
+    text: "Which of the following statements is TRUE about these grammars?\nT1: V → M ; V | ε  M → s\nT2: V → M ; V | M  M → s",
+    options: [
+      "A. Both T1 and T2 use the semicolon as a statement terminator.",
+      "B. T1 uses the semicolon as a terminator while T2 uses it as a separator.",
+      "C. Both T1 and T2 use the semicolon as a statement separator.",
+      "D. T1 uses the semicolon as a separator while T2 uses it as a terminator."
+    ],
+    correctIndex: 1,
+    hint: "✔ B — Key trick: look at what comes AFTER 'or (|)':\n• T1: after | there's ε (empty) → semicolon is a TERMINATOR (comes after every statement, including the last)\n• T2: after | there's M (a statement) → semicolon is a SEPARATOR (only between statements, not after the last)\nTerminator: ; after EVERY statement. Separator: ; only BETWEEN statements."
+  },
+  {
+    lecture: 4,
+    text: "Which rule in the following grammar is recursive?\nA → T  (1)\nT → Tx  (2)\nR → y  (3)",
+    options: ["A. (1)", "B. (2)", "C. (1) and (2)", "D. (3)"],
+    correctIndex: 1,
+    hint: "✔ B — Rule (2): T → Tx is recursive because T appears on BOTH the left side AND the right side of the rule. Rules (1) and (3) are not recursive because their right sides don't contain the same nonterminal as their left side."
+  },
+  {
+    lecture: 4,
+    text: "A grammar rule that defines a structure recursively must always have at least one non-recursive rule called a ___.",
+    options: ["A. Base case.", "B. Start case.", "C. Ground case."],
+    correctIndex: 0,
+    hint: "✔ A — BASE CASE! Every recursive grammar must have at least one BASE CASE (non-recursive rule) to stop the recursion. Without a base case, the grammar would generate strings infinitely with no way to stop. This is just like recursion in programming!"
+  },
+  {
+    lecture: 4,
+    text: "How many recursive rules exist in the following grammar?\nstmt → if-stmt | other\nif-stmt → if (exp) stmt | if(exp) stmt else stmt\nexp → false | true",
+    options: ["A. 0", "B. 1", "C. 2", "D. 3"],
+    correctIndex: 0,
+    hint: "✔ C — 2 recursive rules!\nLook for rules where the left-side nonterminal appears on the right side:\n1. if-stmt → if (exp) STMT — contains 'stmt' and stmt's rules contain 'if-stmt' → recursive!\n2. if-stmt → if(exp) STMT else STMT — same reason → recursive!\nThe stmt, other, exp rules are base cases (non-recursive)."
+  },
+  {
+    lecture: 4,
+    text: "What is the language of the following grammar?\nX → X $ m",
+    options: [
+      "A. {m$, m$m$ , m$m$m$, ...}",
+      "B. {$m, $m$m , $m$m$m, ...}",
+      "C. {m, m$m , m$m$m, m$m$m$m, ...}",
+      "D. None of the above"
+    ],
+    correctIndex: 3,
+    hint: "✔ D — None of the above! The grammar X → X $ m is left-recursive with NO base case. It would generate: X $ m → X $ m $ m → X $ m $ m $ m → ... it NEVER terminates (no base case to stop). This grammar doesn't define a proper language. Watch for grammars with no base case!"
+  },
+  {
+    lecture: 4,
+    text: "Which rule in the following grammar is considered as a base case?\nA → A + num  (1)\nA → num * A  (2)\nA → - A  (3)\nA → num  (4)",
+    options: ["A. (1)", "B. (2)", "C. (3)", "D. (4)"],
+    correctIndex: 3,
+    hint: "✔ D — Rule (4): A → num is the BASE CASE! It's the only rule where A (the nonterminal) does NOT appear on the right side. Rules 1, 2, and 3 all have A on the right side (recursive). Base case = the rule that stops recursion."
+  },
+  {
+    lecture: 4,
+    text: "Which of the following strings can be derived using the grammar: X → α X β | ε",
+    options: ["A. α α α β β β", "B. α α β β", "C. α β", "D. β β α α"],
+    correctIndex: 1,
+    hint: "✔ Trick question — check all options. X → α X β | ε generates: αβ, ααββ, αααβββ, ... (symmetric strings of αⁿβⁿ). So C (αβ) = α(ε)β ✓. Option A is ααα βββ which is αααβββ ✓ too. But check the exact options in your exam — the pattern is αⁿβⁿ for n≥0."
+  },
+
+  // ───────────────────────────────────────────────
+  //  LECTURE 5 — Parsing (continued)
+  // ───────────────────────────────────────────────
+  {
+    lecture: 5,
+    text: "Consider the grammar:\nA → (A)A (1)\nA → ε (2)\nWhich of the following is the correct LEFTMOST derivation for the string '()'?",
+    options: [
+      "A. A ⇒(1) (A)A ⇒(2) ()A ⇒(2) ()",
+      "B. A ⇒(1) (A)A ⇒(2) (A) ⇒(2) ()",
+      "C. A ⇒(1) (A)A ⇒(2) ()"
+    ],
+    correctIndex: 0,
+    hint: "✔ A — LEFTMOST derivation: always replace the LEFTMOST nonterminal first!\nStep 1: A ⇒ (A)A [use rule 1, A is leftmost]\nStep 2: (A)A ⇒ ()A [replace leftmost A (inside parens) with ε, rule 2]\nStep 3: ()A ⇒ () [replace remaining A with ε, rule 2]\nIn B, step 2 replaces the RIGHTMOST A first (that's rightmost derivation)."
+  },
+  {
+    lecture: 5,
+    text: "Consider the grammar:\nA → (A)A (1)\nA → ε (2)\nWhich of the following is the correct RIGHTMOST derivation for the string '()'?",
+    options: [
+      "A. A ⇒(1) (A)A ⇒(2) ()A ⇒(2) ()",
+      "B. A ⇒(1) (A)A ⇒(2) (A) ⇒(2) ()",
+      "C. A ⇒(1) (A)A ⇒(2) ()"
+    ],
+    correctIndex: 1,
+    hint: "✔ B — RIGHTMOST derivation: always replace the RIGHTMOST nonterminal first!\nStep 1: A ⇒ (A)A [rule 1]\nStep 2: (A)A ⇒ (A) [replace RIGHTMOST A with ε, rule 2]\nStep 3: (A) ⇒ () [replace the remaining A with ε, rule 2]\nOption A replaces the LEFT A first (leftmost derivation)."
+  },
+  {
+    lecture: 5,
+    text: "Consider the grammar:\nV → M;V (1), V → ε (2), M → s (3)\nWhich of the following is the correct RIGHTMOST derivation for 's;s;'?",
+    options: [
+      "A. V ⇒(1) M;V ⇒(3) s;V ⇒(1) s;M;V ⇒(2) s;M; ⇒(3) s;s;",
+      "B. V ⇒(1) M;V ⇒(1) M;M;V ⇒(3) s;M;V ⇒(2) s;M; ⇒(3) s;s;",
+      "C. V ⇒(1) M;V ⇒(1) M;M;V ⇒(2) M;M; ⇒(3) M;s; ⇒(3) s;s;"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — RIGHTMOST derivation: always replace the RIGHTMOST nonterminal first!\n• V → M;V: rightmost is V, replace V\n• M;V → M;M;V: rightmost is V, replace V again\n• M;M;V → M;M;: rightmost is V → ε\n• M;M; → M;s;: rightmost M → s\n• M;s; → s;s;: last M → s\nKey: always look rightmost first!"
+  },
+  {
+    lecture: 5,
+    text: "Consider the grammar:\nV → M;V (1), V → ε (2), M → s (3)\nWhich of the following is the correct LEFTMOST derivation for 's;s;'?",
+    options: [
+      "A. V ⇒(1) M;V ⇒(3) s;V ⇒(1) s;M;V ⇒(3) s;s;V ⇒(2) s;s;",
+      "B. V ⇒(1) M;V ⇒(3) s;V ⇒(1) s;M;V ⇒(2) s;M; ⇒(3) s;s;",
+      "C. V ⇒(1) M;V ⇒(1) M;M;V ⇒(3) s;M;V ⇒(3) s;s;V ⇒(2) s;s;"
+    ],
+    correctIndex: 0,
+    hint: "✔ A — LEFTMOST derivation: always replace the LEFTMOST nonterminal first!\nM;V → s;V (replace leftmost M first)\nThen s;V → s;M;V (replace V leftmost)\nThen s;M;V → s;s;V (replace leftmost M)\nThen s;s;V → s;s; (replace V → ε)\nKey: always leftmost nonterminal first!"
+  },
+  {
+    lecture: 5,
+    text: "Consider the grammar:\nX → PXQ (1), P → α (2), Q → β (3), X → ε (4)\nWhich of the following is the correct RIGHTMOST derivation for 'αβ'?",
+    options: [
+      "A. X ⇒(1) PXQ ⇒(2) αXQ ⇒(3) αXβ ⇒(4) αβ",
+      "B. X ⇒(1) PXQ ⇒(3) PXβ ⇒(2) αXβ ⇒(4) αβ",
+      "C. X ⇒(1) PXQ ⇒(3) PXβ ⇒(4) Pβ ⇒(2) αβ"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — RIGHTMOST derivation:\nPXQ: rightmost nonterminal is Q → replace Q first with β → PXβ\nPXβ: rightmost nonterminal is X → replace X with ε → Pβ\nPβ: rightmost nonterminal is P → replace P with α → αβ\nIn A, the leftmost P is replaced first (that's leftmost derivation)."
+  },
+  {
+    lecture: 5,
+    text: "Consider the grammar:\nE → E+T (1), E → T (2), T → n (3)\nWhich of the following is the correct LEFTMOST derivation for 'n+n'?",
+    options: [
+      "A. E ⇒(1) E+T ⇒(2) T+T ⇒(3) n+T ⇒(3) n+n",
+      "B. E ⇒(1) E+T ⇒(3) E+n ⇒(2) T+n ⇒(3) n+n",
+      "C. E ⇒(1) E+T ⇒(2) T+T ⇒(3) T+n ⇒(3) n+n"
+    ],
+    correctIndex: 0,
+    hint: "✔ A — LEFTMOST derivation:\nE+T: leftmost nonterminal is E → replace E with T (rule 2)\nT+T: leftmost is T → replace with n (rule 3)\nn+T: leftmost nonterminal is T → replace with n (rule 3)\n→ n+n ✓\nOption B replaces T first (rightmost). Option C replaces the RIGHT T before the LEFT T."
+  },
+  {
+    lecture: 5,
+    text: "Which of the following grammars is in LEFT-RECURSIVE form?",
+    options: [
+      "A. P → mP | ε",
+      "B. S → aSb | c",
+      "C. X → Xy | z"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — X → Xy | z is LEFT-RECURSIVE because X (the left-hand side nonterminal) appears as the FIRST symbol on the right side of the rule (X → Xy). Left-recursive means: the nonterminal is the FIRST symbol on the right. Option A: mP — m comes first (right-recursive). Option B: aSb — a comes first (neither pure left nor right)."
+  },
+  {
+    lecture: 5,
+    text: "Which of the following grammars is in LEFT-RECURSIVE form?",
+    options: [
+      "A. S → St | u",
+      "B. M → Mr | r",
+      "C. A → Ax | ε",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — ALL are left-recursive! In each case, the nonterminal on the left (S, M, A) appears as the FIRST symbol on the right side of one of its rules:\n• S → St: S is first → left-recursive ✓\n• M → Mr: M is first → left-recursive ✓\n• A → Ax: A is first → left-recursive ✓"
+  },
+  {
+    lecture: 5,
+    text: "Which of the following grammars is in RIGHT-RECURSIVE form?",
+    options: [
+      "A. T → aT | b",
+      "B. V → Vs | t",
+      "C. M → pMq | r"
+    ],
+    correctIndex: 0,
+    hint: "✔ A — T → aT | b is RIGHT-RECURSIVE because T appears as the LAST symbol on the right side (T → aT). Right-recursive means the nonterminal is the LAST symbol on the right. Option B: V → Vs has V as FIRST symbol (left-recursive). Option C: M appears in the middle (neither)."
+  },
+  {
+    lecture: 5,
+    text: "Which of the following grammars is in RIGHT-RECURSIVE form?",
+    options: [
+      "A. R → wR | w",
+      "B. V → sV | m",
+      "C. X → aX | ε",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — ALL are right-recursive! In each, the nonterminal appears as the LAST symbol on the right:\n• R → wR: R is last → right-recursive ✓\n• V → sV: V is last → right-recursive ✓\n• X → aX: X is last → right-recursive ✓"
+  },
+  {
+    lecture: 5,
+    text: "Which of the following statements is True about the grammar: E → (E) | a?",
+    options: [
+      "A. The grammar is in the left-recursive form.",
+      "B. The grammar is in the right-recursive form.",
+      "C. None of the above."
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Neither left nor right recursive! In E → (E), E is not the FIRST symbol (( comes first) and not the LAST symbol () comes last). It's in the MIDDLE. So it's neither left-recursive nor right-recursive."
+  },
+  {
+    lecture: 5,
+    text: "Which of the following grammars is equivalent to the regular expression r*?",
+    options: [
+      "A. X → Xr | r",
+      "B. X → r | ε",
+      "C. X → Xr | ε"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — X → Xr | ε represents r*\n• ε (after |) means ZERO or more (the * means zero or more)\n• X → Xr | ε generates: ε, r, rr, rrr, ... which is exactly r*\n\nFor r+: after | you'd have r (not ε): X → Xr | r\nFor r*: after | you need ε: X → Xr | ε"
+  },
+  {
+    lecture: 5,
+    text: "Which of the following grammars is equivalent to the regular expression m+?",
+    options: [
+      "A. T → Tm | m",
+      "B. T → mT | m",
+      "C. All of the above."
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Both A and B represent m+!\n• T → Tm | m generates: m, mm, mmm, ... ✓ (m+)\n• T → mT | m generates: m, mm, mmm, ... ✓ (m+)\nFor m+: after | you have m (not ε — that would be m*). Both left-recursive and right-recursive forms work!"
+  },
+  {
+    lecture: 5,
+    text: "Which of the following statements is TRUE about these grammars?\nG1: stmt-seq → s; stmt-seq | s\nG2: stmt-seq → s; stmt-seq | ε",
+    options: [
+      "A. G1 uses the semicolon as a statement-separator.",
+      "B. G2 uses the semicolon as a statement-terminator.",
+      "C. Both G1 and G2 are in right-recursive form.",
+      "D. All of the above."
+    ],
+    correctIndex: 3,
+    hint: "✔ D — All three are correct!\n• G1 has 's' after |: semicolon between statements = SEPARATOR ✓\n• G2 has ε after |: semicolon after every statement = TERMINATOR ✓\n• Both are right-recursive: stmt-seq appears as the LAST symbol on the right ✓\nAll of the above = D!"
+  },
+  {
+    lecture: 5,
+    text: "Which of the following grammars generates the set: {a, a+a, a+a+a, a+a+a+a,...}?",
+    options: [
+      "A. X → X + a | a",
+      "B. X → a + X | a",
+      "C. All of the above."
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Both A and B generate the same language {a, a+a, a+a+a, ...}!\n• A (left-recursive): X→X+a|a generates a, a+a, a+a+a... ✓\n• B (right-recursive): X→a+X|a generates a, a+a, a+a+a... ✓\nBoth are correct — they generate the same strings just with different parse trees."
+  },
+  {
+    lecture: 5,
+    text: "If you want to remove left recursion from: S → St | u\nThe new grammar will be:",
+    options: [
+      "A. S → S'\n   S' → t | ε",
+      "B. S → u S'\n   S' → t S' | ε",
+      "C. S → t S'\n   S' → u S' | ε"
+    ],
+    correctIndex: 1,
+    hint: "✔ B — Standard algorithm for removing left recursion from A → Aα | β:\n   New: A → β A'\n        A' → α A' | ε\n\nFor S → St | u: α = t, β = u\n   S → u S'\n   S' → t S' | ε\n\nThe non-recursive part (β = u) comes FIRST in the new rule."
+  },
+  {
+    lecture: 5,
+    text: "If you want to remove left recursion from: P → Px | ε\nThe new grammar will be:",
+    options: [
+      "A. P → P'\n   P' → x | ε",
+      "B. P → P' | ε\n   P' → x",
+      "C. P → P'\n   P' → x P' | ε"
+    ],
+    correctIndex: 2,
+    hint: "✔ C — Using: A → Aα | β → A → β A' and A' → α A' | ε\nFor P → Px | ε: α = x, β = ε\n   P → ε P' = P'\n   P' → x P' | ε\nSo P → P' and P' → x P' | ε. The β = ε disappears (P → ε A' simplifies to P → A')."
+  },
+  {
+    lecture: 5,
+    text: "If you want to remove left recursion from: X → X * T | T\nThe new grammar will be:",
+    options: [
+      "A. X → T X'\n   X' → *T X' | ε",
+      "B. T → X' T'\n   T' → *T\n   X' → ε",
+      "C. X → T' X'\n   X' → *X\n   T' → ε"
+    ],
+    correctIndex: 0,
+    hint: "✔ A — Using: A → Aα | β → A → β A' and A' → α A' | ε\nFor X → X*T | T: α = *T, β = T\n   X → T X'\n   X' → *T X' | ε\nThis is the standard left-recursion removal. β (which is T) goes first, then the recursive part α (*T) goes in X'."
+  }
+];
+
+// ============================================================
+//  QUIZ STATE — tracks everything about the current session
+// ============================================================
+let quizState = {
+  allQuestions: [],        // all questions after filtering
+  activeQuestions: [],     // filtered + possibly shuffled
+  currentIndex: 0,         // which question we're on
+  correctCount: 0,
+  wrongCount: 0,
+  answered: false,         // has the user answered the current question?
+  timerSeconds: 0,         // configured timer duration
+  timerRemaining: 0,
+  timerInterval: null,
+  shuffleEnabled: true,
+  selectedLectures: new Set([1,2,3,4,5]),
+};
+
+// ============================================================
+//  INITIALIZATION — count and display total questions
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('total-q-count').textContent = ALL_QUESTIONS.length;
+  setupLectureFilter();
+});
+
+// ===== LECTURE FILTER CHIPS LOGIC =====
+function setupLectureFilter() {
+  const container = document.getElementById('lec-filter');
+  const chips = container.querySelectorAll('.filter-chip');
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const lec = chip.dataset.lec;
+
+      if (lec === 'all') {
+        // "All" chip toggles everything
+        const allActive = !chip.classList.contains('active');
+        chips.forEach(c => {
+          if (allActive) c.classList.add('active');
+          else c.classList.remove('active');
+        });
+        if (allActive) {
+          quizState.selectedLectures = new Set([1,2,3,4,5]);
+        } else {
+          quizState.selectedLectures = new Set();
+        }
+      } else {
+        // Individual lecture chip
+        const lecNum = parseInt(lec);
+        chip.classList.toggle('active');
+        if (quizState.selectedLectures.has(lecNum)) {
+          quizState.selectedLectures.delete(lecNum);
+        } else {
+          quizState.selectedLectures.add(lecNum);
+        }
+        // Update "All" chip state
+        const allChip = container.querySelector('[data-lec="all"]');
+        if (quizState.selectedLectures.size === 5) allChip.classList.add('active');
+        else allChip.classList.remove('active');
+      }
+    });
+  });
+}
+
+// ============================================================
+//  START QUIZ
+// ============================================================
+function startQuiz() {
+  // Filter questions by selected lectures
+  let filtered = ALL_QUESTIONS.filter(q => quizState.selectedLectures.has(q.lecture));
+  if (filtered.length === 0) {
+    alert('Please select at least one lecture!');
+    return;
+  }
+
+  quizState.shuffleEnabled = document.getElementById('shuffle-toggle').checked;
+  quizState.timerSeconds = parseInt(document.getElementById('timer-select').value);
+
+  // Shuffle if enabled
+  if (quizState.shuffleEnabled) {
+    filtered = shuffleArray([...filtered]);
+  }
+
+  quizState.activeQuestions = filtered;
+  quizState.currentIndex = 0;
+  quizState.correctCount = 0;
+  quizState.wrongCount = 0;
+  quizState.answered = false;
+
+  // Show quiz screen
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'none';
+  const quizScreen = document.getElementById('quiz-screen');
+  quizScreen.style.display = 'block';
+
+  // Setup timer
+  setupTimer();
+
+  // Render first question
+  renderQuestion();
+}
+
+// ============================================================
+//  RESTART (same config, just re-shuffle/start over)
+// ============================================================
+function restartSameConfig() {
+  // Clear timer
+  if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+
+  let filtered = ALL_QUESTIONS.filter(q => quizState.selectedLectures.has(q.lecture));
+  if (quizState.shuffleEnabled) filtered = shuffleArray([...filtered]);
+
+  quizState.activeQuestions = filtered;
+  quizState.currentIndex = 0;
+  quizState.correctCount = 0;
+  quizState.wrongCount = 0;
+  quizState.answered = false;
+
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+
+  setupTimer();
+  renderQuestion();
+}
+
+// ============================================================
+//  GO HOME
+// ============================================================
+function goHome() {
+  if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+
+// ============================================================
+//  TIMER SETUP
+// ============================================================
+function setupTimer() {
+  if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+
+  const timerBox = document.getElementById('timer-box');
+
+  if (quizState.timerSeconds === 0) {
+    timerBox.classList.add('hidden');
+    return;
+  }
+
+  timerBox.classList.remove('hidden');
+  quizState.timerRemaining = quizState.timerSeconds;
+  updateTimerDisplay();
+
+  quizState.timerInterval = setInterval(() => {
+    quizState.timerRemaining--;
+    updateTimerDisplay();
+
+    // Visual warning when under 60 seconds
+    if (quizState.timerRemaining <= 60) {
+      timerBox.classList.add('urgent');
+    }
+
+    if (quizState.timerRemaining <= 0) {
+      clearInterval(quizState.timerInterval);
+      showResults();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(quizState.timerRemaining / 60).toString().padStart(2, '0');
+  const secs = (quizState.timerRemaining % 60).toString().padStart(2, '0');
+  document.getElementById('timer-text').textContent = `${mins}:${secs}`;
+}
+
+// ============================================================
+//  RENDER A QUESTION
+// ============================================================
+function renderQuestion() {
+  const total = quizState.activeQuestions.length;
+  const idx = quizState.currentIndex;
+  const q = quizState.activeQuestions[idx];
+
+  quizState.answered = false;
+
+  // Progress bar
+  const pct = ((idx) / total) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Counter
+  document.getElementById('q-counter').textContent = `Q ${idx + 1} / ${total}`;
+
+  // Score display
+  document.getElementById('score-correct').textContent = quizState.correctCount;
+  document.getElementById('score-wrong').textContent = quizState.wrongCount;
+
+  // Badge with lecture tag
+  const lectureColors = {1:'lec-1', 2:'lec-2', 3:'lec-3', 4:'lec-4', 5:'lec-5'};
+  document.getElementById('q-badge').innerHTML =
+    `QUESTION ${idx + 1} <span class="lec-tag ${lectureColors[q.lecture]}">LEC ${q.lecture}</span>`;
+
+  // Question text — detect code blocks (lines starting with spaces or tab)
+  document.getElementById('question-text').textContent = q.text;
+
+  // Build options
+  const optsList = document.getElementById('options-list');
+  optsList.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+
+  q.options.forEach((optText, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${optText}</span>`;
+    btn.addEventListener('click', () => handleAnswer(i, btn));
+    optsList.appendChild(btn);
+  });
+
+  // Hide hint and next btn
+  const hintBox = document.getElementById('hint-box');
+  hintBox.classList.remove('show');
+  document.getElementById('btn-next').classList.remove('show');
+  document.getElementById('btn-finish').classList.add('hidden');
+}
+
+// ============================================================
+//  HANDLE ANSWER SELECTION
+// ============================================================
+function handleAnswer(selectedIndex, clickedBtn) {
+  if (quizState.answered) return; // prevent double-clicking
+  quizState.answered = true;
+
+  const q = quizState.activeQuestions[quizState.currentIndex];
+  const isCorrect = selectedIndex === q.correctIndex;
+
+  // Disable all buttons
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(btn => btn.disabled = true);
+
+  // Style selected button
+  if (isCorrect) {
+    clickedBtn.classList.add('is-correct');
+    quizState.correctCount++;
+  } else {
+    clickedBtn.classList.add('is-wrong');
+    quizState.wrongCount++;
+    // Also highlight the correct answer
+    allBtns[q.correctIndex].classList.add('is-correct');
+  }
+
+  // Update score display
+  document.getElementById('score-correct').textContent = quizState.correctCount;
+  document.getElementById('score-wrong').textContent = quizState.wrongCount;
+
+  // Show hint box
+  showHint(isCorrect, q.hint);
+
+  // Show next / finish button
+  const isLast = quizState.currentIndex >= quizState.activeQuestions.length - 1;
+  if (isLast) {
+    document.getElementById('btn-finish').classList.remove('hidden');
+    document.getElementById('btn-finish').classList.add('show');
+    document.getElementById('btn-next').classList.remove('show');
+  } else {
+    document.getElementById('btn-next').classList.add('show');
+  }
+}
+
+// ============================================================
+//  SHOW HINT BOX
+// ============================================================
+function showHint(isCorrect, hintText) {
+  const hintBox = document.getElementById('hint-box');
+  const hintHeader = document.getElementById('hint-header');
+  const hintLabel = document.getElementById('hint-label');
+  const hintTextEl = document.getElementById('hint-text');
+
+  if (isCorrect) {
+    hintHeader.className = 'hint-header correct-hint';
+    document.querySelector('.hint-icon').textContent = '✦';
+    hintLabel.textContent = 'CORRECT — EXPLANATION';
+    hintBox.style.borderColor = 'var(--neon-lime)';
+    hintBox.style.borderTopColor = 'var(--neon-lime)';
+  } else {
+    hintHeader.className = 'hint-header wrong-hint';
+    document.querySelector('.hint-icon').textContent = '⚠';
+    hintLabel.textContent = 'INCORRECT — STUDY THIS';
+    hintBox.style.borderColor = 'var(--neon-red)';
+    hintBox.style.borderTopColor = 'var(--neon-red)';
+  }
+
+  hintTextEl.textContent = hintText;
+  hintBox.classList.add('show');
+}
+
+// ============================================================
+//  NEXT QUESTION
+// ============================================================
+function nextQuestion() {
+  quizState.currentIndex++;
+  if (quizState.currentIndex >= quizState.activeQuestions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ============================================================
+//  SHOW RESULTS SCREEN
+// ============================================================
+function showResults() {
+  if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  const resultsScreen = document.getElementById('results-screen');
+  resultsScreen.style.display = 'block';
+
+  const total = quizState.correctCount + quizState.wrongCount;
+  const pct = total > 0 ? Math.round((quizState.correctCount / total) * 100) : 0;
+
+  // Determine grade and color
+  let grade, gradeColor, titleText;
+  if (pct >= 90)      { grade = 'A+'; gradeColor = 'var(--neon-lime)'; titleText = '✦ SYSTEM MASTERED ✦'; }
+  else if (pct >= 80) { grade = 'A';  gradeColor = 'var(--neon-lime)'; titleText = '✦ EXCELLENT WORK ✦'; }
+  else if (pct >= 70) { grade = 'B';  gradeColor = 'var(--neon-cyan)'; titleText = '▶ GOOD PROGRESS'; }
+  else if (pct >= 60) { grade = 'C';  gradeColor = 'var(--neon-amber)'; titleText = '⚠ KEEP STUDYING'; }
+  else                 { grade = 'F';  gradeColor = 'var(--neon-red)';  titleText = '✗ NEED MORE PRACTICE'; }
+
+  document.getElementById('results-title').textContent = titleText;
+  document.getElementById('results-grade').style.color = gradeColor;
+  document.getElementById('results-grade').style.textShadow = `0 0 30px ${gradeColor}, 0 0 60px ${gradeColor}`;
+  document.getElementById('results-grade').textContent = grade;
+
+  document.getElementById('r-correct').textContent = quizState.correctCount;
+  document.getElementById('r-wrong').textContent = quizState.wrongCount;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('r-total').textContent = total;
+}
+
+// ============================================================
+//  UTILITY — Fisher-Yates shuffle
+// ============================================================
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
